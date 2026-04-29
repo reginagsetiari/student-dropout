@@ -1,0 +1,16 @@
+# Mengabaikan folder virtual environment
+venv/
+env/
+.env
+
+# Mengabaikan folder cache Python
+__pycache__/
+*.py[cod]
+
+# Mengabaikan database lokal (karena biasanya kita buat di server/cloud)
+*.db
+*.sqlite3
+
+# Mengabaikan file sistem
+.DS_Store
+Thumbs.db
