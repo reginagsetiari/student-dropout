@@ -78,9 +78,10 @@ Menjalankan Model & Prediksi:
     ```
     python predict-upload.py
     ```
-   
-Menjalankan Dashboard (Metabase):
-1. Jalankan Metabase (Docker). Pastikan Anda berada di dalam folder proyek ini, lalu jalankan:
+   Script ini akan menghasilkan database: `dropout_prediction.db`
+
+Menjalankan Metabase:
+1. Jalankan Metabase (Docker):
     ```
     # Jika menggunakan CMD:
     docker run -d -p 3001:3000 --name metabase -v "%cd%:/data" -e "MB_DB_FILE=/data/metabase.db" metabase/metabase
@@ -90,22 +91,35 @@ Menjalankan Dashboard (Metabase):
     # Jika menggunakan PowerShell/Terminal:
    docker run -d -p 3001:3000 --name metabase -v "$(pwd):/data" -e "MB_DB_FILE=/data/metabase.db" metabase/metabase
     ```
-
 2. Buka browser dan akses:
     ```
     http://localhost:3001
     ```
-
 3. Login Metabase:
     - **Username:** root@mail.com  
     - **Password:** root123
+
+Menghubungkan Database ke Metabase:
+1. Klik **"Add your data"**
+2. Pilih **SQLite**
+3. Pada bagian Database file path, isi:
+    ```
+    /data/dropout_prediction.db
+    ```
+4. Klik **Connect**
+
+Mengakses Dashboard:
+1. Setelah database terhubung, Metabase akan menampilkan tabel:
+  `student_dropout_prediction`
+2. Dashboard yang telah dibuat dapat langsung diakses melalui menu **Browse** atau **Collections** di Metabase.
+3. Dashboard sudah terhubung dengan database `dropout_prediction.db`, sehingga tidak diperlukan pembuatan ulang.
 
 ## Business Dashboard
 Dashboard ini dirancang sebagai alat analitik interaktif untuk membantu memahami faktor penyebab tingginya tingkat dropout mahasiswa setelah melewati semester 1 perkuliahan dan memonitor mahasiswa yang berisiko dropout di masa mendatang.
 
 Secara umum, dashboard terdiri dari tiga bagian utama:
 1. Executive Summary
-   Menampilkan total keseluruhan mahasiswa, tingkat dropout, dan persentase mahasiswa berisiko untuk dropout.
+   Menampilkan total keseluruhan mahasiswa aktif dan historical (lulus/dropout), tingkat dropout, dan persentase mahasiswa berisiko untuk dropout.
 
 2. Dropout Risk (Prediction)
    Berbasis model Machine Learning (Logistic Regression) untuk deteksi dini:
@@ -122,7 +136,12 @@ Secara umum, dashboard terdiri dari tiga bagian utama:
 Prototype sistem machine learning dapat dijalankan menggunakan Streamlit.
 
 Langkah-langkah:
-1. Jalankan aplikasi:
+1. Masuk ke folder terlebih dahulu
+    ```
+    cd app
+    ```
+
+2. Jalankan aplikasi:
     ```
     streamlit run app.py
     ```
@@ -139,15 +158,16 @@ Langkah-langkah:
 
 ## Conclusion
 Berdasarkan hasil analisis dan pemodelan yang dilakukan, ditemukan beberapa temuan:
- - Tingkat dropout mahasiswa setelah semester pertama cukup signifikan dan dipengaruhi oleh beberapa faktor utama seperti akademik dan finansial.
- - Faktor akademik seperti jumlah SKS yang berhasil diselesaikan memiliki pengaruh paling besar terhadap kemungkinan dropout. Selain itu, faktor finansial seperti keterlambatan pembayaran juga menunjukkan korelasi yang kuat terhadap tingginya risiko dropout.
- - Model machine learning yang dibangun mampu mengidentifikasi mahasiswa dengan risiko dropout secara cukup akurat, sehingga dapat digunakan sebagai sistem deteksi dini (early warning system) untuk membantu institusi dalam melakukan intervensi lebih cepat.
+
+   - Berdasarkan hasil analisis data dan dashboard, faktor utama yang memengaruhi dropout mahasiswa berasal dari aspek akademik dan finansial. Mahasiswa dengan jumlah SKS yang disetujui rendah serta selisih besar antara mata kuliah yang diambil dan diselesaikan cenderung memiliki risiko dropout lebih tinggi. Selain itu, keterlambatan pembayaran dan status tunggakan juga berkontribusi signifikan terhadap peningkatan risiko dropout. Faktor seperti jalur masuk (application mode) dan program studi juga menunjukkan variasi tingkat dropout, yang mengindikasikan adanya pengaruh faktor struktural dan latar belakang mahasiswa.
+   - Dari sisi pemodelan, Logistic Regression menunjukkan performa yang baik dengan F1-score sebesar 0.85 dan ROC-AUC sebesar 0.94. Nilai recall yang tinggi (0.91) menunjukkan bahwa model efektif dalam mengidentifikasi mahasiswa yang berpotensi dropout.
+   - Fitur yang paling berpengaruh meliputi jumlah SKS yang disetujui, jumlah SKS yang diambil, serta faktor finansial seperti status pembayaran dan debtor.
+   - Model ini digunakan untuk dua tujuan: evaluasi performa pada data historis (Dropout & Graduate) serta prediksi risiko mahasiswa aktif (Enrolled) sebagai early warning system.
 
 ### Rekomendasi Action Items
 Beberapa rekomendasi action items yang dapat dilakukan institusi guna menyelesaikan permasalahan tingginya tingkat dropout, ialah :
 
-- Mengembangkan sistem early warning berbasis model prediksi untuk mengidentifikasi mahasiswa berisiko sejak semester pertama
-- Memberikan program bimbingan akademik tambahan bagi mahasiswa dengan jumlah SKS lulus rendah
-- Meningkatkan fleksibilitas dan monitoring pembayaran biaya kuliah untuk mahasiswa dengan riwayat keterlambatan
-- Melakukan intervensi khusus pada jurusan atau jalur masuk dengan tingkat dropout tinggi
-- Mengintegrasikan dashboard ke dalam proses pengambilan keputusan oleh pihak akademik dan manajemen
+   - Mengembangkan sistem early warning berbasis model prediksi untuk mengidentifikasi mahasiswa berisiko sejak semester pertama
+   - Memberikan program bimbingan akademik tambahan bagi mahasiswa dengan jumlah SKS lulus rendah
+   - Meningkatkan fleksibilitas dan monitoring pembayaran biaya kuliah untuk mahasiswa dengan riwayat keterlambatan
+   - Melakukan intervensi khusus pada jurusan atau jalur masuk dengan tingkat dropout tinggi

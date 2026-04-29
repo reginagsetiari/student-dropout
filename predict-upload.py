@@ -21,6 +21,24 @@ X = df[features]
 df['Dropout_Prob'] = model.predict_proba(X)[:, 1]
 df['Prediction'] = (df['Dropout_Prob'] > threshold).astype(int)
 
+df['Prediction_Label'] = df['Prediction'].map({
+    1: 'Predicted Dropout',
+    0: 'Predicted Graduate'
+})
+
+# Context
+# Bedakan data historis vs yang perlu diprediksi
+df['Data_Type'] = df['Status'].apply(
+    lambda x: 'Historical' if x in ['Dropout', 'Graduate'] else 'Active (Enrolled)'
+)
+
+# Jelaskan fungsi prediksi
+df['Prediction_Context'] = df['Status'].apply(
+    lambda x: 'Model Evaluation'
+    if x in ['Dropout', 'Graduate']
+    else 'Early Warning Prediction'
+)
+
 # Save
 conn = sqlite3.connect('dropout_prediction.db')
 
